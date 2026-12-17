@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Quest: Jewel Box test</title>
+<meta name="claude:search" content="An on-screen test of an iPad augmented reality scavenger hunt set inside an eye-shaped booth made of glowing acrylic rods. Players drag to look around a virtual home, tap hidden artifacts to sharpen near, mid and far vision, use a one-time 10 second hint mode and race the clock. Includes a plan view of the eye-shaped booth, a toggle between the real booth and the iPad view, and a local best-times board. Like an escape room or hidden-object game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1220);--ink:light-dark(#1b2135,#e9edf7);--mut:light-dark(#596075,#a3abc0);--line:light-dark(#e3e6ee,#273048);--card:light-dark(#f3f5fa,#161c2e);--blue:light-dark(#143489,#9db1f0);--vio:#9A55E0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,Arial,Helvetica,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,#plan:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.band{background:linear-gradient(90deg,#4FB3B0,#2A67A8 55%,#524A92);color:#fff;padding:26px 0 28px}
+.band p{margin:0;max-width:64ch}
+.band .sub{opacity:.85;font-size:15px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:400;margin:6px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:28px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.modes{display:inline-flex;flex-wrap:wrap;background:var(--card);border-radius:999px;padding:4px;margin-bottom:12px}
+.modes button{border:0;background:none;color:var(--ink);padding:10px 18px;border-radius:999px;min-height:44px}
+.modes button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.ipad{background:#15171d;border-radius:32px;padding:clamp(8px,1.6vw,16px);aspect-ratio:4/3;box-shadow:0 22px 50px -24px rgba(20,30,70,.5)}
+.screen{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#cfd8e3;user-select:none;-webkit-user-select:none}
+#gl{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:rgba(12,16,32,.62);color:#fff;border-radius:999px;padding:5px 14px;display:flex;align-items:center;gap:8px;font-size:14px}
+.pill b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.dot{width:13px;height:13px;border-radius:50%;border:2px solid #fff;display:inline-block}
+.dot.on{background:#7CE0D6;border-color:#7CE0D6}
+.p1{position:absolute;right:12px;bottom:12px;border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:#5B3FB8;color:#fff;font-weight:500;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.p1:disabled{opacity:.55;cursor:default}
+.p1.live{background:var(--vio)}
+.ring{position:absolute;width:78px;height:78px;margin:-39px 0 0 -39px;border:6px solid var(--vio);border-radius:50%;pointer-events:none;box-shadow:0 0 18px rgba(154,85,224,.8)}
+.ring.edge{width:38px;height:38px;margin:-19px 0 0 -19px;border-width:4px;background:rgba(154,85,224,.35)}
+.ring[hidden]{display:none}
+.cap{position:absolute;left:12px;bottom:12px;right:12px;margin:0;background:rgba(12,16,32,.62);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;pointer-events:none;max-width:44ch}
+.screen[data-mode=ar] .cap{display:none}
+.screen[data-mode=booth] .p1,.screen[data-mode=booth] #rings{display:none}
+.toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:rgba(12,16,32,.8);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92%}
+.toast.on{opacity:1}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,14,30,.5);padding:14px}
+.ov[hidden]{display:none}
+.ov>div{background:#fff;color:#1b2135;border-radius:18px;padding:20px 22px;max-width:470px;width:100%;max-height:100%;overflow:auto}
+.ov h3{font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0 0 8px;font-weight:500;color:#143489}
+.ov p{margin:0 0 12px;font-size:15px}
+.cimg{display:block;width:100%;aspect-ratio:16/10;max-height:34vh;object-fit:cover;background:#efeae2;border-radius:12px;margin-bottom:12px}
+.cimg[hidden]{display:none}
+.go:disabled{opacity:.5;cursor:default}
+.zone{font-size:13px;color:#5B3FB8;font-weight:600;margin-bottom:4px!important}
+.big{font-size:44px!important;line-height:1;font-weight:500;color:#143489;font-variant-numeric:tabular-nums}
+.go{background:#143489;color:#fff;border:0;border-radius:999px;padding:11px 22px;min-height:44px;font-weight:500}
+.ghost{background:none;color:#143489;border:2px solid #143489;border-radius:999px;padding:9px 20px;min-height:44px}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+form[hidden]{display:none}
+form label{font-size:14px;width:100%}
+#initials{width:5.5em;font-size:16px;padding:9px 12px;border:2px solid #c9cfdd;border-radius:10px;text-transform:uppercase;min-height:44px}
+.screen::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.screen.flash::after{animation:fl .8s ease-out}
+@keyframes fl{0%{opacity:.8}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.screen.flash::after{animation:none}.track i{transition:none}}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+aside h2{font-size:18px;font-weight:500;margin:16px 0 8px}
+aside h2:first-child{margin-top:0}
+#plan{width:100%;height:auto;background:var(--card);border-radius:14px;cursor:pointer;display:block}
+.eye{fill:var(--bg);stroke:#7A5BC8;stroke-width:.05}
+.lbl{fill:var(--mut);font:500 .17px Jost,Arial,sans-serif;text-anchor:middle}
+.vb{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.vb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#4FB3B0,#2A67A8);transition:width .5s}
+#list,#board{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#list li{background:var(--card);border-radius:12px;padding:9px 12px;font-size:14px}
+#list li b{display:block;font-weight:500;font-size:15px}
+#list li.got{box-shadow:inset 0 0 0 2px #4FB3B0}
+.tag{font-size:12px;color:var(--mut)}
+#board li{display:flex;justify-content:space-between;background:var(--card);border-radius:10px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mut)}
+.clr{background:none;border:0;color:var(--blue);text-decoration:underline;padding:4px 0;font-size:13px}
+.notes{background:var(--card);padding:28px 0}
+.notes .wrap>h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:400;margin:0 0 16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px}
+.cols h3{font-size:18px;font-weight:500;margin:0 0 6px;line-height:1.25;color:var(--blue)}
+.cols p{margin:0;font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p class="sub">Alcon · PRECISION1 MFCL activation · concept test</p>
+<h1>Vision Quest: Jewel Box</h1>
+<p>An on-screen test of the iPad scavenger hunt inside the eye-shaped booth. Everything starts a little blurry. Each artifact you find sharpens near, mid or far vision.</p>
+</div></header>
+
+<main class="wrap grid">
+<section>
+<div class="modes" role="group" aria-label="View">
+<button id="mAR" aria-pressed="true">Through the iPad</button>
+<button id="mBooth" aria-pressed="false">Real booth, no iPad</button>
+</div>
+<div class="ipad"><div class="screen" id="screen" data-mode="ar">
+<canvas id="gl" role="img" aria-label="3D view from inside the eye-shaped booth"></canvas>
+<div class="hud"><div class="pill"><b id="time">0:00.0</b><span>of 2:00</span></div><div class="pill" id="dots"></div></div>
+<div id="rings"></div>
+<button id="p1" class="p1" disabled>PRECISION1 Mode</button>
+<p class="cap">The real Jewel Box: glowing acrylic rods, the pupil table with docked iPads, and flat matte markers that give the iPad something to lock onto.</p>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="intro"><div>
+<h3>Find the 4 moments</h3>
+<p>Look around the home through the iPad. Tap the everyday things that PRECISION1 MFCL makes clearer. Each find sharpens part of your vision.</p>
+<p class="small" style="color:#596075">2 minutes. A wrong tap adds 2 seconds. PRECISION1 Mode circles what you missed for 10 seconds, once.</p>
+<p class="small" id="load" style="color:#596075">Loading the home: 0%</p>
+<button class="go" id="go" disabled>Start</button>
+</div></div>
+<div class="ov" id="card" hidden><div>
+<img id="cimg" class="cimg" alt="" hidden>
+<p class="zone" id="cz"></p><h3 id="ch"></h3><p id="cb"></p>
+<button class="go" id="cgo">Keep going</button>
+</div></div>
+<div class="ov" id="done" hidden><div>
+<h3 id="dh"></h3><p class="big" id="dt"></p><p id="dm"></p>
+<form id="save"><label for="initials">Add your time to the board</label><input id="initials" maxlength="3" autocomplete="off" placeholder="ABC"><button class="go">Save</button></form>
+<button class="ghost" id="again">Play again</button>
+</div></div>
+</div></div>
+<p class="hint">Drag to look around, scroll to zoom, tap the plan to walk (or use arrow keys and WASD). Tap anything you think is an artifact.</p>
+</section>
+
+<aside>
+<h2>Plan view</h2>
+<svg id="plan" viewBox="-2.8 -1.75 5.6 3.5" tabindex="0" aria-label="Plan of the eye-shaped booth. Tap to walk there.">
+<path class="eye" id="eye"/>
+<g id="rodsP"></g>
+<circle r=".45" fill="#2A2F6B"/>
+<text class="lbl" x="0" y="-.95">Kitchen wall</text>
+<text class="lbl" x="0" y="1.08">Living room wall</text>
+<text class="lbl" x="2.3" y=".85">Overlook</text>
+<text class="lbl" x="-2.3" y=".85">Lake</text>
+<g id="marks"></g>
+<path id="cone" fill="rgba(154,85,224,.28)"/>
+<circle id="me" r=".09" fill="#9A55E0" stroke="#fff" stroke-width=".03"/>
+</svg>
+<h2>Your vision</h2>
+<div id="vision"></div>
+<h2>Artifacts</h2>
+<ol id="list"></ol>
+<h2>Best times</h2>
+<ol id="board"></ol>
+<p class="small">Saved in this browser only. The booth version would share one board across all iPads. <button class="clr" id="clr">Clear board</button></p>
+</aside>
+</main>
+
+<section class="notes"><div class="wrap">
+<h2>What this test covers, and what the iPad test still has to prove</h2>
+<div class="cols">
+<div><h3>The real structure</h3><p>Eye-shaped Jewel Box about 15 ft long and 9.5 ft wide, inside the 13 ft x 15 ft footprint. Two curved bases of acrylic rods, entrances at both corners of the eye, and a pupil table with 8 docked iPads.</p></div>
+<div><h3>What the iPad adds</h3><p>A home interior locked just inside the rods, with 4 artifacts across near, mid and far. Vision sharpens with each find. PRECISION1 Mode runs 10 seconds, once. Timed play with a best-times board for the competitive element.</p></div>
+<div><h3>How the iPad test will track</h3><p>Flat matte markers on the floor and table, not the clear rods. The virtual walls sit just inside the rods, so small drift stays hidden. Pass: stays aligned for a full game, recovers when blocked, works with 4 to 6 players.</p></div>
+<div><h3>Not in this demo</h3><p>Live camera tracking on a real iPad, a shared board across iPads, custom 3D art (the motorcycle is a stand-in silhouette), and approved product claims. The benefit lines here are sample copy and need Alcon review.</p></div>
+<div><h3>Art credits</h3><p>Furniture, clock, plant, tea set, materials and window views are free CC0 assets from Poly Haven. Lighting is a low evening sun through the overlook doors, with blur set by real distance from the iPad.</p></div>
+</div>
+</div></section>
+
+<script>addEventListener("error",e=>{const l=document.getElementById("load");if(l)l.textContent="Script error: "+e.message+" ("+(e.lineno||"")+")"})</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="app.js?v=b8"></script>
+</body>
+</html>

@@ -84,7 +84,7 @@ function pick(o,id){o.userData.pick=id;items.push(o);meshOf[id]=o}
 [1,-1].forEach(sg=>{const glass=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.24),new THREE.MeshStandardMaterial({color:'#dfefff',roughness:.03,metalness:0,transparent:true,opacity:.1,envMapIntensity:1.6,depthWrite:false}));
  glass.position.set(sg*XE,1.18,0);glass.rotation.y=-sg*Math.PI/2;home.add(glass)});
 /* window views: real sky photos */
-const skyM=(file)=>{const t=TL.load(`assets/sky/${file}`);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,toneMapped:false})};
+const skyM=(file)=>{const t=TL.load(`assets/sky/${file}`);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t})};
 [[1,'overlook.jpg',1.25],[-1,'lake.jpg',1.37]].forEach(([sg,f,cy])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(16,8),skyM(f));m.position.set(sg*9,cy,0);m.rotation.y=-sg*Math.PI/2;home.add(m)});
 
 /* packed glTF: JSON with the geometry inlined, rebuilt here as an in-memory GLB */
@@ -96,7 +96,7 @@ function loadPacked(url,base,cb){manager.itemStart(url);
   GL.parse(buf,base,gl=>{cb(gl);manager.itemEnd(url)},e=>{console.error(url,e);manager.itemError(url);manager.itemEnd(url)})})
  .catch(e=>{console.error(url,e);manager.itemError(url);manager.itemEnd(url)})}
 
-const BUILD='b10';
+const BUILD='b11';
 const lightMap=TL.load('assets/room/lightmap.jpg?'+BUILD);lightMap.colorSpace=THREE.SRGBColorSpace;lightMap.flipY=false;lightMap.channel=1;
 let LM_MAX=12;const shellMats=[];
 fetch('assets/room/lightmap.json?'+BUILD).then(r=>r.json()).then(j=>{LM_MAX=j.max;shellMats.forEach(m=>{m.lightMapIntensity=j.max})}).catch(()=>{});
@@ -141,25 +141,7 @@ const motoC=mk(800,480,(x)=>{const sil='#17161c',rim='rgba(255,196,120,.9)';
  x.beginPath();x.arc(655,190,22,0,TAU);x.fill();
  x.strokeStyle=rim;x.lineWidth=5;x.beginPath();x.ellipse(440,215,120,46,-.08,-2.9,-1.0);x.stroke();x.beginPath();x.moveTo(575,150);x.lineTo(610,110);x.stroke()});
 const motoT=new THREE.CanvasTexture(motoC);motoT.colorSpace=THREE.SRGBColorSpace;
-{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.02),new THREE.MeshBasicMaterial({map:motoT,transparent:true,toneMapped:false,depthWrite:false}));m.position.set(8.4,-.05,.75);m.lookAt(0,-.05,0);home.add(m);pick(m,'moto')}
-
-/* ---------- vision: blur by distance, cleared one zone at a time ---------- */
-const rt=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType,samples:4});
-rt.depthTexture=new THREE.DepthTexture(2,2);
-const postM=new THREE.ShaderMaterial({
- uniforms:{tColor:{value:rt.texture},tDepth:{value:rt.depthTexture},cNear:{value:cam.near},cFar:{value:cam.far},lv:{value:new THREE.Vector3()},res:{value:new THREE.Vector2(2,2)}},
- vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`#include <packing>
-uniform sampler2D tColor;uniform sampler2D tDepth;uniform float cNear;uniform float cFar;uniform vec3 lv;uniform vec2 res;varying vec2 vUv;
-float dist(vec2 uv){return -perspectiveDepthToViewZ(texture2D(tDepth,uv).x,cNear,cFar);}
-float rad(float z){return mix(mix(lv.x,lv.y,smoothstep(1.05,1.35,z)),lv.z,smoothstep(5.2,6.2,z));}
-void main(){float r=rad(dist(vUv));vec3 acc=texture2D(tColor,vUv).rgb;float ws=1.;
- if(r>.35){for(int i=0;i<36;i++){float t=float(i)+.5;float a=t*2.39996;float rr=sqrt(t/36.)*r;vec2 uv=vUv+vec2(cos(a),sin(a))*rr/res;float rs=rad(dist(uv));float w=clamp(rs-rr+1.,0.,1.);acc+=texture2D(tColor,uv).rgb*w;ws+=w;}}
- gl_FragColor=vec4(acc/ws,1.);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
-}`,depthTest:false,depthWrite:false});
-const postS=new THREE.Scene(),postC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);postS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postM));
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.02),new THREE.MeshBasicMaterial({map:motoT,transparent:true,depthWrite:false}));m.position.set(8.4,-.05,.75);m.lookAt(0,-.05,0);home.add(m);pick(m,'moto')}
 
 /* ---------- game ---------- */
 const ART=[
@@ -177,9 +159,6 @@ const elapsed=()=>acc+(state==='play'&&!paused?(performance.now()-t0)/1000:0);
 const pause=()=>{acc=elapsed();paused=true};
 const resume=()=>{t0=performance.now();paused=false};
 const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
-const levels=()=>({near:found.menu?0:2,mid:2-(found.clock?1:0)-(found.couch?1:0),far:found.moto?0:2});
-const PX=[0,3.2,7.5];
-function applyVision(){renderSide()}
 
 function clampPos(x,z){const r=Math.hypot(x,z),m=R-.4;if(r>m){x*=m/r;z*=m/r}else if(r<.75){if(r<1e-3){z=-.75}else{x=x/r*.75;z=z/r*.75}}return new THREE.Vector3(x,0,z)}
 function setMode(m){mode=m;booth.visible=m==='booth';home.visible=m==='ar';scene.background=new THREE.Color(m==='ar'?'#a9c6e4':'#E4E7EE');scene.environment=m==='ar'?envTex:null;scr.dataset.mode=m;$('mAR').setAttribute('aria-pressed',m==='ar');$('mBooth').setAttribute('aria-pressed',m==='booth')}
@@ -187,7 +166,7 @@ function setMode(m){mode=m;booth.visible=m==='booth';home.visible=m==='ar';scene
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1700)}
 function flash(){scr.classList.remove('flash');void scr.offsetWidth;scr.classList.add('flash')}
 
-function start(){found={};acc=0;p1Used=false;p1Until=0;saved=false;state='play';pos.set(START.x,0,START.z);target.copy(pos);yaw=START.yaw;pitch=START.pitch;setMode('ar');applyVision();['intro','card','done'].forEach(i=>$(i).hidden=true);resume()}
+function start(){found={};acc=0;p1Used=false;p1Until=0;saved=false;state='play';pos.set(START.x,0,START.z);target.copy(pos);yaw=START.yaw;pitch=START.pitch;setMode('ar');renderSide();['intro','card','done'].forEach(i=>$(i).hidden=true);resume()}
 
 /* close-up: the menu as printed, everything else rendered up close */
 const snapCam=new THREE.PerspectiveCamera(32,4/3,.02,60);
@@ -197,7 +176,7 @@ function closeup(id){if(id==='menu')return menuC.toDataURL('image/jpeg',.9);
  const d=Math.max(r/Math.sin(snapCam.fov*Math.PI/360)*.95,.5);snapCam.aspect=cv.width/cv.height;snapCam.updateProjectionMatrix();
  snapCam.position.copy(c).addScaledVector(f,d).add(new THREE.Vector3(0,r*.25,0));snapCam.lookAt(c);
  const hid=island.filter(o=>o!==meshOf[id]&&o.visible);hid.forEach(o=>o.visible=false);renderer.setRenderTarget(null);renderer.render(scene,snapCam);const url=cv.toDataURL('image/jpeg',.88);hid.forEach(o=>o.visible=true);return url}
-function showCard(a){$('cz').textContent=ZN[a.zone]+' is sharper';$('ch').textContent=a.head;$('cb').textContent=a.body;
+function showCard(a){$('cz').textContent=ZN[a.zone];$('ch').textContent=a.head;$('cb').textContent=a.body;
  try{$('cimg').style.objectPosition=a.id==='menu'?'50% 8%':'50% 50%';$('cimg').src=closeup(a.id);$('cimg').alt='Close-up of '+a.name.toLowerCase();$('cimg').hidden=false}catch(e){$('cimg').hidden=true}
  $('cgo').textContent=ART.every(x=>found[x.id])?'See your time':'Keep going';$('card').hidden=false;$('cgo').focus()}
 function finish(win){const fin=elapsed();state='done';paused=true;acc=fin;const n=ART.filter(a=>found[a.id]).length;
@@ -210,7 +189,7 @@ function tap(cx,cy){if(state!=='play'||paused)return;if(mode!=='ar'){toast('Swit
  const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
  const hit=ray.intersectObjects([...items,...occluders],true)[0];if(!hit)return;let o=hit.object;while(o&&!o.userData.pick)o=o.parent;if(!o)return;
  const id=o.userData.pick,a=ART.find(x=>x.id===id);
- if(a){if(found[id])return;found[id]=1;applyVision();flash();pause();showCard(a)}else{acc+=2;toast(DECOY[id]+' +2s')}}
+ if(a){if(found[id])return;found[id]=1;renderSide();flash();pause();showCard(a)}else{acc+=2;toast(DECOY[id]+' +2s')}}
 
 /* input */
 let drag=null;
@@ -241,8 +220,8 @@ function updatePlan(){$('me').setAttribute('cx',pos.x.toFixed(3));$('me').setAtt
 /* side panel */
 const board=(()=>{try{return JSON.parse(localStorage.getItem('vq-jewelbox-board')||'[]')}catch(e){return[]}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderSide(){const lv=levels();
- $('vision').innerHTML=[['near','Near (reading)'],['mid','Mid (the room)'],['far','Far (the view)']].map(([z,l])=>{const p=(2-lv[z])*50;return`<div class="vb"><span>${l}</span><span class="track"><i style="width:${Math.max(p,6)}%"></i></span><span>${p}%</span></div>`}).join('');
+function renderSide(){
+ $('vision').innerHTML=[['near','Near (reading)'],['mid','Mid (the room)'],['far','Far (the view)']].map(([z,l])=>{const all=ART.filter(a=>a.zone===z),n=all.filter(a=>found[a.id]).length;return`<div class="vb"><span>${l}</span><span class="track"><i style="width:${n/all.length*100}%"></i></span><span>${n}/${all.length}</span></div>`}).join('');
  $('list').innerHTML=ART.map(a=>`<li class="${found[a.id]?'got':''}"><span class="tag">${ZN[a.zone]}</span><b>${found[a.id]?a.name:'Not found yet'}</b>${found[a.id]?a.head:''}</li>`).join('');
  $('dots').innerHTML=ART.map(a=>`<span class="dot${found[a.id]?' on':''}"></span>`).join('')+`<span>${ART.filter(a=>found[a.id]).length}/4</span>`;
  $('board').innerHTML=board.length?board.map((b,i)=>`<li><span>${i+1}. ${esc(b.n)}</span><span>${fmt(b.t)}</span></li>`).join(''):'<li><span>No times yet</span><span></span></li>'}
@@ -262,16 +241,14 @@ function rings(){const now=performance.now(),on=state==='play'&&now<p1Until&&mod
  else if(now<p1Until){b.disabled=true;b.classList.add('live');b.textContent='PRECISION1 Mode '+Math.ceil((p1Until-now)/1000)+'s'}
  else{b.classList.remove('live');b.disabled=p1Used||paused;b.textContent=p1Used?'PRECISION1 Mode used':'PRECISION1 Mode'}}
 
-const ro=new ResizeObserver(()=>{const w=scr.clientWidth,h=scr.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
- const s=renderer.getDrawingBufferSize(new THREE.Vector2());rt.setSize(s.x,s.y);postM.uniforms.res.value.copy(s)});ro.observe(scr);
+const ro=new ResizeObserver(()=>{const w=scr.clientWidth,h=scr.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(scr);
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function frame(){requestAnimationFrame(frame);pos.lerp(target,.12);cam.position.set(pos.x,1.45,pos.z);cam.rotation.set(pitch,yaw,0);cam.updateMatrixWorld();
  if(state==='play'&&!paused&&elapsed()>=LIMIT)finish(false);
  $('time').textContent=fmt(state==='play'?Math.min(elapsed(),LIMIT):acc);
- if(mode==='booth'){if(!reduced.matches)sparkleRods();renderer.setRenderTarget(null);renderer.render(scene,cam)}
- else{const lv=levels(),k=postM.uniforms.res.value.y/720;postM.uniforms.lv.value.set(PX[lv.near]*k,PX[lv.mid]*k,PX[lv.far]*k);
-  renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(null);renderer.render(postS,postC)}
+ if(mode==='booth'&&!reduced.matches)sparkleRods();
+ renderer.setRenderTarget(null);renderer.render(scene,cam);
  updatePlan();rings()}
 
 /* keep progress across page updates */
@@ -282,5 +259,5 @@ function boot(d){d=d||{};setMode(d.mode==='booth'?'booth':'ar');
  if(typeof d.x==='number'){pos.copy(clampPos(d.x,d.z));target.copy(pos);yaw=d.yaw;pitch=d.pitch}
  if(d.ini)$('initials').value=d.ini;
  if(d.state==='play'||d.state==='done'){found=d.found||{};acc=d.acc||0;p1Used=!!d.p1Used;saved=!!d.saved;state='play';$('intro').hidden=true;if(d.state==='done')finish(ART.every(a=>found[a.id]));else resume()}
- applyVision();frame()}
+ renderSide();frame()}
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vision Quest: Jewel Box test</title>
-<meta name="claude:search" content="An on-screen test of an iPad augmented reality scavenger hunt set inside an round booth made of glowing acrylic rods. Players drag to look around a virtual home, tap hidden artifacts to sharpen near, mid and far vision, use a one-time 10 second hint mode and race the clock. Includes a plan view of the round booth, a toggle between the real booth and the iPad view, and a local best-times board. Like an escape room or hidden-object game.">
+<meta name="claude:search" content="An on-screen test of an iPad augmented reality scavenger hunt set inside a round booth made of glowing acrylic rods. Players drag to look around a virtual home, tap artifacts hidden at near, mid and far distance, use a one-time 10 second hint mode and race the clock. Includes a plan view of the round booth, a toggle between the real booth and the iPad view, and a local best-times board. Like an escape room or hidden-object game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -93,7 +93,7 @@ aside h2:first-child{margin-top:0}
 <header class="band"><div class="wrap">
 <p class="sub">Alcon · PRECISION1 MFCL activation · concept test</p>
 <h1>Vision Quest: Jewel Box</h1>
-<p>An on-screen test of the iPad scavenger hunt inside the round booth. Everything starts a little blurry. Each artifact you find sharpens near, mid or far vision.</p>
+<p>An on-screen test of the iPad scavenger hunt inside the round booth. Find the 4 artifacts hidden near, mid and far before time runs out.</p>
 </div></header>
 
 <main class="wrap grid">
@@ -111,7 +111,7 @@ aside h2:first-child{margin-top:0}
 <div class="toast" id="toast" role="status"></div>
 <div class="ov" id="intro"><div>
 <h3>Find the 4 moments</h3>
-<p>Look around the home through the iPad. Tap the everyday things that PRECISION1 MFCL makes clearer. Each find sharpens part of your vision.</p>
+<p>Look around the home through the iPad. Tap the everyday things that PRECISION1 MFCL makes clearer. One is up close, two are in the room and one is out in the distance.</p>
 <p class="small" style="color:#596075">2 minutes. A wrong tap adds 2 seconds. PRECISION1 Mode circles what you missed for 10 seconds, once.</p>
 <p class="small" id="load" style="color:#596075">Loading the home: 0%</p>
 <button class="go" id="go" disabled>Start</button>
@@ -144,7 +144,7 @@ aside h2:first-child{margin-top:0}
 <path id="cone" fill="rgba(154,85,224,.28)"/>
 <circle id="me" r=".09" fill="#9A55E0" stroke="#fff" stroke-width=".03"/>
 </svg>
-<h2>Your vision</h2>
+<h2>Found by distance</h2>
 <div id="vision"></div>
 <h2>Artifacts</h2>
 <ol id="list"></ol>
@@ -158,15 +158,15 @@ aside h2:first-child{margin-top:0}
 <h2>What this test covers, and what the iPad test still has to prove</h2>
 <div class="cols">
 <div><h3>The real structure</h3><p>Round Jewel Box about 12.5 ft across, inside the 13 ft x 15 ft footprint. Two curved bases of acrylic rods, entrances on opposite sides, and a round center table with 8 docked iPads.</p></div>
-<div><h3>What the iPad adds</h3><p>A home interior locked just inside the rods, with 4 artifacts across near, mid and far. Vision sharpens with each find. PRECISION1 Mode runs 10 seconds, once. Timed play with a best-times board for the competitive element.</p></div>
+<div><h3>What the iPad adds</h3><p>A home interior locked just inside the rods, with 4 artifacts across near, mid and far. PRECISION1 Mode runs 10 seconds, once. Timed play with a best-times board for the competitive element.</p></div>
 <div><h3>How the iPad test will track</h3><p>Flat matte markers on the floor and table, not the clear rods. The virtual walls sit just inside the rods, so small drift stays hidden. Pass: stays aligned for a full game, recovers when blocked, works with 4 to 6 players.</p></div>
 <div><h3>Not in this demo</h3><p>Live camera tracking on a real iPad, a shared board across iPads, custom 3D art (the motorcycle is a stand-in silhouette), and approved product claims. The benefit lines here are sample copy and need Alcon review.</p></div>
-<div><h3>Art credits</h3><p>Furniture, clock, plant, tea set, materials and window views are free CC0 assets from Poly Haven. Lighting is a low evening sun through the overlook doors, with blur set by real distance from the iPad.</p></div>
+<div><h3>Art credits</h3><p>Furniture, clock, plant, tea set, materials and window views are free CC0 assets from Poly Haven. Lighting is a low evening sun through the overlook doors.</p></div>
 </div>
 </div></section>
 
 <script>addEventListener("error",e=>{const l=document.getElementById("load");if(l)l.textContent="Script error: "+e.message+" ("+(e.lineno||"")+")"})</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=b10"></script>
+<script type="module" src="app.js?v=b11"></script>
 </body>
 </html>

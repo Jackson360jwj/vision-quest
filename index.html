@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vision Quest: Jewel Box test</title>
-<meta name="claude:search" content="An on-screen test of an iPad augmented reality scavenger hunt set inside an eye-shaped booth made of glowing acrylic rods. Players drag to look around a virtual home, tap hidden artifacts to sharpen near, mid and far vision, use a one-time 10 second hint mode and race the clock. Includes a plan view of the eye-shaped booth, a toggle between the real booth and the iPad view, and a local best-times board. Like an escape room or hidden-object game.">
+<meta name="claude:search" content="An on-screen test of an iPad augmented reality scavenger hunt set inside an round booth made of glowing acrylic rods. Players drag to look around a virtual home, tap hidden artifacts to sharpen near, mid and far vision, use a one-time 10 second hint mode and race the clock. Includes a plan view of the round booth, a toggle between the real booth and the iPad view, and a local best-times board. Like an escape room or hidden-object game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +68,7 @@ form label{font-size:14px;width:100%}
 aside h2{font-size:18px;font-weight:500;margin:16px 0 8px}
 aside h2:first-child{margin-top:0}
 #plan{width:100%;height:auto;background:var(--card);border-radius:14px;cursor:pointer;display:block}
-.eye{fill:var(--bg);stroke:#7A5BC8;stroke-width:.05}
+.ringP{fill:var(--bg);stroke:#7A5BC8;stroke-width:.05}
 .lbl{fill:var(--mut);font:500 .17px Jost,Arial,sans-serif;text-anchor:middle}
 .vb{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
 .vb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -93,7 +93,7 @@ aside h2:first-child{margin-top:0}
 <header class="band"><div class="wrap">
 <p class="sub">Alcon · PRECISION1 MFCL activation · concept test</p>
 <h1>Vision Quest: Jewel Box</h1>
-<p>An on-screen test of the iPad scavenger hunt inside the eye-shaped booth. Everything starts a little blurry. Each artifact you find sharpens near, mid or far vision.</p>
+<p>An on-screen test of the iPad scavenger hunt inside the round booth. Everything starts a little blurry. Each artifact you find sharpens near, mid or far vision.</p>
 </div></header>
 
 <main class="wrap grid">
@@ -103,11 +103,11 @@ aside h2:first-child{margin-top:0}
 <button id="mBooth" aria-pressed="false">Real booth, no iPad</button>
 </div>
 <div class="ipad"><div class="screen" id="screen" data-mode="ar">
-<canvas id="gl" role="img" aria-label="3D view from inside the eye-shaped booth"></canvas>
+<canvas id="gl" role="img" aria-label="3D view from inside the round booth"></canvas>
 <div class="hud"><div class="pill"><b id="time">0:00.0</b><span>of 2:00</span></div><div class="pill" id="dots"></div></div>
 <div id="rings"></div>
 <button id="p1" class="p1" disabled>PRECISION1 Mode</button>
-<p class="cap">The real Jewel Box: glowing acrylic rods, the pupil table with docked iPads, and flat matte markers that give the iPad something to lock onto.</p>
+<p class="cap">The real Jewel Box: glowing acrylic rods, the round center table with docked iPads, and flat matte markers that give the iPad something to lock onto.</p>
 <div class="toast" id="toast" role="status"></div>
 <div class="ov" id="intro"><div>
 <h3>Find the 4 moments</h3>
@@ -132,14 +132,14 @@ aside h2:first-child{margin-top:0}
 
 <aside>
 <h2>Plan view</h2>
-<svg id="plan" viewBox="-2.8 -1.75 5.6 3.5" tabindex="0" aria-label="Plan of the eye-shaped booth. Tap to walk there.">
-<path class="eye" id="eye"/>
+<svg id="plan" viewBox="-2.8 -2.05 5.6 4.1" tabindex="0" aria-label="Plan of the round booth. Tap to walk there.">
+<path class="ringP" id="ringP"/>
 <g id="rodsP"></g>
 <circle r=".45" fill="#2A2F6B"/>
-<text class="lbl" x="0" y="-.95">Kitchen wall</text>
-<text class="lbl" x="0" y="1.08">Living room wall</text>
-<text class="lbl" x="2.3" y=".85">Overlook</text>
-<text class="lbl" x="-2.3" y=".85">Lake</text>
+<text class="lbl" x="0" y="-1.35">Kitchen wall</text>
+<text class="lbl" x="0" y="1.5">Living room wall</text>
+<text class="lbl" x="2.35" y=".06">Overlook</text>
+<text class="lbl" x="-2.35" y=".06">Lake</text>
 <g id="marks"></g>
 <path id="cone" fill="rgba(154,85,224,.28)"/>
 <circle id="me" r=".09" fill="#9A55E0" stroke="#fff" stroke-width=".03"/>
@@ -157,7 +157,7 @@ aside h2:first-child{margin-top:0}
 <section class="notes"><div class="wrap">
 <h2>What this test covers, and what the iPad test still has to prove</h2>
 <div class="cols">
-<div><h3>The real structure</h3><p>Eye-shaped Jewel Box about 15 ft long and 9.5 ft wide, inside the 13 ft x 15 ft footprint. Two curved bases of acrylic rods, entrances at both corners of the eye, and a pupil table with 8 docked iPads.</p></div>
+<div><h3>The real structure</h3><p>Round Jewel Box about 12.5 ft across, inside the 13 ft x 15 ft footprint. Two curved bases of acrylic rods, entrances on opposite sides, and a round center table with 8 docked iPads.</p></div>
 <div><h3>What the iPad adds</h3><p>A home interior locked just inside the rods, with 4 artifacts across near, mid and far. Vision sharpens with each find. PRECISION1 Mode runs 10 seconds, once. Timed play with a best-times board for the competitive element.</p></div>
 <div><h3>How the iPad test will track</h3><p>Flat matte markers on the floor and table, not the clear rods. The virtual walls sit just inside the rods, so small drift stays hidden. Pass: stays aligned for a full game, recovers when blocked, works with 4 to 6 players.</p></div>
 <div><h3>Not in this demo</h3><p>Live camera tracking on a real iPad, a shared board across iPads, custom 3D art (the motorcycle is a stand-in silhouette), and approved product claims. The benefit lines here are sample copy and need Alcon review.</p></div>
@@ -167,6 +167,6 @@ aside h2:first-child{margin-top:0}
 
 <script>addEventListener("error",e=>{const l=document.getElementById("load");if(l)l.textContent="Script error: "+e.message+" ("+(e.lineno||"")+")"})</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=b8"></script>
+<script type="module" src="app.js?v=b10"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Vision Quest: Jewel Box
 
-An on-screen concept test of an iPad scavenger hunt inside an eye-shaped booth, by Reality Engineering.
+An on-screen concept test of an iPad scavenger hunt inside an round booth, by Reality Engineering.
 
 Live: https://jackson360jwj.github.io/vision-quest/
 

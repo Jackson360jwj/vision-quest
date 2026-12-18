@@ -7,12 +7,11 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=i=>document.getElementById(i);
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-/* the physical eye (metres): 15 ft long, about 9.5 ft wide */
-const L=2.25,W=1.45,R=(L*L+W*W)/(2*W),C=R-W,T0=Math.acos(L/R),GAP=.3,LIMIT=120;
+/* the physical booth (metres): a circle 12.5 ft across; same constants in tools/bake_room.py */
+const L=1.9,W=1.9,R=(L*L+W*W)/(2*W),C=R-W,T0=Math.acos(L/R),GAP=.285,LIMIT=120;
 const ta=T0+GAP,tb=Math.PI-T0-GAP;
 /* the virtual home seen through the iPad is larger than the booth */
-const VK=1.7,VH=2.6,ALEN=(tb-ta)*R*VK;
-const zArc=x=>Math.sqrt(Math.max(0,R*R-x*x))-C;
+const VK=1.8,VH=2.6,ALEN=(tb-ta)*R*VK;
 function arcPt(top,s,k=1,y=0){const t=top?ta+s*(tb-ta):tb-s*(tb-ta);return new THREE.Vector3(R*Math.cos(t)*k,y,(R*Math.sin(t)-C)*(top?1:-1)*k)}
 function inward(top,p){const c=new THREE.Vector3(0,p.y,(top?-C:C)*VK);return c.sub(p).setY(0).normalize()}
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -47,10 +46,9 @@ const shadowy=m=>{m.castShadow=m.receiveShadow=true;return m};
 /* ---------- the real booth (flat, unlit) ---------- */
 const basic=(color,o={})=>new THREE.MeshBasicMaterial(Object.assign({color,side:THREE.DoubleSide,toneMapped:false},o));
 const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
-function eyeShape(k=1){const sh=new THREE.Shape(),N=48,span=Math.PI-2*T0;for(let i=0;i<=N;i++){const t=T0+i/N*span,x=R*Math.cos(t)*k,y=(R*Math.sin(t)-C)*k;if(i)sh.lineTo(x,y);else sh.moveTo(x,y)}for(let i=1;i<N;i++){const t=Math.PI-T0-i/N*span;sh.lineTo(R*Math.cos(t)*k,-(R*Math.sin(t)-C)*k)}sh.closePath();return sh}
 const marker=()=>{const t=new THREE.CanvasTexture(mk(256,256,(x)=>{x.fillStyle='#fff';x.fillRect(0,0,256,256);x.fillStyle='#111';x.fillRect(16,16,224,224);x.fillStyle='#fff';for(let i=0;i<6;i++)for(let j=0;j<6;j++)if(rnd()>.5)x.fillRect(47+i*27,47+j*27,27,27)}));t.colorSpace=THREE.SRGBColorSpace;return t};
 booth.add(flat(new THREE.PlaneGeometry(16,12),basic('#A7ADB8'),0));
-booth.add(flat(new THREE.ShapeGeometry(eyeShape()),basic('#EEF1F6'),.01));
+booth.add(flat(new THREE.CircleGeometry(R,96),basic('#EEF1F6'),.01));
 const NR=64,rodBase=[],sparkle=new Float32Array(NR*2);
 const shellG=new THREE.CylinderGeometry(.02,.02,1,8);shellG.translate(0,.5,0);
 const coreG=new THREE.CylinderGeometry(.005,.005,1,4);coreG.translate(0,.5,0);
@@ -64,7 +62,7 @@ booth.add(shells,cores);
 {const d=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.95,40),basic('#2A2F6B'));d.position.y=.475;booth.add(d)}
 booth.add(flat(new THREE.CircleGeometry(.45,40),basic('#3A4290'),.952));
 for(let i=0;i<8;i++){const a=i/8*TAU,d=new THREE.Mesh(new THREE.BoxGeometry(.2,.02,.14),basic('#111'));d.position.set(Math.cos(a)*.32,.965,Math.sin(a)*.32);d.rotation.y=-a;booth.add(d)}
-[[-1.25,0],[1.25,0],[0,.95],[0,-.95]].forEach(([a,b])=>{const m=flat(new THREE.PlaneGeometry(.45,.45),new THREE.MeshBasicMaterial({map:marker(),toneMapped:false}),.015);m.position.x=a;m.position.z=b;booth.add(m)});
+[[-1.2,0],[1.2,0],[0,1.2],[0,-1.2]].forEach(([a,b])=>{const m=flat(new THREE.PlaneGeometry(.45,.45),new THREE.MeshBasicMaterial({map:marker(),toneMapped:false}),.015);m.position.x=a;m.position.z=b;booth.add(m)});
 booth.add(flat(new THREE.PlaneGeometry(.2,.2),new THREE.MeshBasicMaterial({map:marker(),toneMapped:false}),.97));
 const white=new THREE.Color('#fff'),sc=new THREE.Color();
 function sparkleRods(){for(let k=0;k<3;k++)sparkle[Math.floor(Math.random()*NR*2)]=1;for(let i=0;i<NR*2;i++){if(sparkle[i]<.01)continue;sparkle[i]*=.9;sc.copy(rodBase[i]).lerp(white,sparkle[i]);cores.setColorAt(i,sc)}cores.instanceColor.needsUpdate=true}
@@ -98,7 +96,7 @@ function loadPacked(url,base,cb){manager.itemStart(url);
   GL.parse(buf,base,gl=>{cb(gl);manager.itemEnd(url)},e=>{console.error(url,e);manager.itemError(url);manager.itemEnd(url)})})
  .catch(e=>{console.error(url,e);manager.itemError(url);manager.itemEnd(url)})}
 
-const BUILD='b8';
+const BUILD='b10';
 const lightMap=TL.load('assets/room/lightmap.jpg?'+BUILD);lightMap.colorSpace=THREE.SRGBColorSpace;lightMap.flipY=false;lightMap.channel=1;
 let LM_MAX=12;const shellMats=[];
 fetch('assets/room/lightmap.json?'+BUILD).then(r=>r.json()).then(j=>{LM_MAX=j.max;shellMats.forEach(m=>{m.lightMapIntensity=j.max})}).catch(()=>{});
@@ -154,7 +152,7 @@ const postM=new THREE.ShaderMaterial({
  fragmentShader:`#include <packing>
 uniform sampler2D tColor;uniform sampler2D tDepth;uniform float cNear;uniform float cFar;uniform vec3 lv;uniform vec2 res;varying vec2 vUv;
 float dist(vec2 uv){return -perspectiveDepthToViewZ(texture2D(tDepth,uv).x,cNear,cFar);}
-float rad(float z){return mix(mix(lv.x,lv.y,smoothstep(1.05,1.35,z)),lv.z,smoothstep(3.4,4.4,z));}
+float rad(float z){return mix(mix(lv.x,lv.y,smoothstep(1.05,1.35,z)),lv.z,smoothstep(5.2,6.2,z));}
 void main(){float r=rad(dist(vUv));vec3 acc=texture2D(tColor,vUv).rgb;float ws=1.;
  if(r>.35){for(int i=0;i<36;i++){float t=float(i)+.5;float a=t*2.39996;float rr=sqrt(t/36.)*r;vec2 uv=vUv+vec2(cos(a),sin(a))*rr/res;float rs=rad(dist(uv));float w=clamp(rs-rr+1.,0.,1.);acc+=texture2D(tColor,uv).rgb*w;ws+=w;}}
  gl_FragColor=vec4(acc/ws,1.);
@@ -183,7 +181,7 @@ const levels=()=>({near:found.menu?0:2,mid:2-(found.clock?1:0)-(found.couch?1:0)
 const PX=[0,3.2,7.5];
 function applyVision(){renderSide()}
 
-function clampPos(x,z){x=clamp(x,-(L-.5),L-.5);const zm=Math.max(0,zArc(x)-.35);z=clamp(z,-zm,zm);const r=Math.hypot(x,z);if(r<.75){if(r<1e-3){z=-.75}else{x=x/r*.75;z=z/r*.75}}return new THREE.Vector3(x,0,z)}
+function clampPos(x,z){const r=Math.hypot(x,z),m=R-.4;if(r>m){x*=m/r;z*=m/r}else if(r<.75){if(r<1e-3){z=-.75}else{x=x/r*.75;z=z/r*.75}}return new THREE.Vector3(x,0,z)}
 function setMode(m){mode=m;booth.visible=m==='booth';home.visible=m==='ar';scene.background=new THREE.Color(m==='ar'?'#a9c6e4':'#E4E7EE');scene.environment=m==='ar'?envTex:null;scr.dataset.mode=m;$('mAR').setAttribute('aria-pressed',m==='ar');$('mBooth').setAttribute('aria-pressed',m==='booth')}
 
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1700)}
@@ -232,7 +230,7 @@ $('p1').onclick=()=>{if(state!=='play'||paused||p1Used)return;p1Used=true;p1Unti
 
 /* plan view */
 const plan=$('plan');
-$('eye').setAttribute('d',`M${L} 0A${R} ${R} 0 0 0 ${-L} 0A${R} ${R} 0 0 0 ${L} 0Z`);
+$('ringP').setAttribute('d',`M${L} 0A${R} ${R} 0 0 0 ${-L} 0A${R} ${R} 0 0 0 ${L} 0Z`);
 {let g='';[true,false].forEach(top=>{for(let i=0;i<24;i++){const p=arcPt(top,i/23);g+=`<circle cx="${p.x.toFixed(3)}" cy="${(-p.z).toFixed(3)}" r=".035" fill="#8B66D6"/>`}});$('rodsP').innerHTML=g}
 plan.addEventListener('click',e=>{const pt=plan.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(plan.getScreenCTM().inverse());target.copy(clampPos(p.x,-p.y))});
 function updatePlan(){$('me').setAttribute('cx',pos.x.toFixed(3));$('me').setAttribute('cy',(-pos.z).toFixed(3));
